@@ -748,5 +748,21 @@
   "user_api_import_online__input_tip": "HTTP 링크를 입력하세요, 여러 개는 한 줄에 하나씩",
   "user_api_import_online__summary_failed_tip": "{n}개 실패:",
   "user_api_import_online__summary_success_tip": "{n}개 성공적으로 가져왔습니다:",
-  "user_api_import_online__title": "네트워크에서 음악 API 가져오기"
+  "user_api_import_online__title": "네트워크에서 음악 API 가져오기",
+  "recommend": "추천",
+  "setting__account": "계정 관리",
+  "account_status_logged_in": "로그인됨",
+  "account_status_not_logged_in": "로그인하지 않음",
+  "account_status_expired": "로그인 만료",
+  "account_login": "로그인",
+  "account_logout": "로그아웃",
+  "account_refresh_status": "상태 새로고침",
+  "account_login_required_title": "{name}에 먼저 로그인하세요",
+  "account_login_required_tip": "로그인 후 이 소스의 일일 추천을 볼 수 있습니다",
+  "recommend_go_login": "로그인",
+  "recommend_play_all": "전체 재생",
+  "recommend_refresh": "새로고침",
+  "recommend_loading": "로딩 중...",
+  "recommend_empty": "추천 없음",
+  "recommend_load_failed": "추천을 불러오지 못했습니다"
 }

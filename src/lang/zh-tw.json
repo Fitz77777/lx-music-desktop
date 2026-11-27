@@ -757,5 +757,21 @@
   "user_api_import_online__input_tip": "請輸入 HTTP 連結，多個連結請每行一個",
   "user_api_import_online__summary_failed_tip": "失敗 {n} 個：",
   "user_api_import_online__summary_success_tip": "成功匯入 {n} 個：",
-  "user_api_import_online__title": "從線上匯入自訂來源 API"
+  "user_api_import_online__title": "從線上匯入自訂來源 API",
+  "recommend": "推薦",
+  "setting__account": "帳號管理",
+  "account_status_logged_in": "已登入",
+  "account_status_not_logged_in": "未登入",
+  "account_status_expired": "登入已過期",
+  "account_login": "登入",
+  "account_logout": "登出",
+  "account_refresh_status": "重新整理狀態",
+  "account_login_required_title": "請先登入{name}",
+  "account_login_required_tip": "登入後才能查看該音源的每日推薦",
+  "recommend_go_login": "去登入",
+  "recommend_play_all": "播放全部",
+  "recommend_refresh": "重新整理",
+  "recommend_loading": "載入中...",
+  "recommend_empty": "暫無推薦",
+  "recommend_load_failed": "推薦載入失敗"
 }

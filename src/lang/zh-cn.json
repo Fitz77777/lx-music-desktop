@@ -757,5 +757,21 @@
   "user_api_import_online__input_tip": "请输入 HTTP 链接，多个链接请每行一个",
   "user_api_import_online__summary_failed_tip": "失败 {n} 个：",
   "user_api_import_online__summary_success_tip": "成功导入 {n} 个：",
-  "user_api_import_online__title": "在线导入自定义源"
+  "user_api_import_online__title": "在线导入自定义源",
+  "recommend": "推荐",
+  "setting__account": "账号管理",
+  "account_status_logged_in": "已登录",
+  "account_status_not_logged_in": "未登录",
+  "account_status_expired": "登录已过期",
+  "account_login": "登录",
+  "account_logout": "退出登录",
+  "account_refresh_status": "刷新状态",
+  "account_login_required_title": "请先登录{name}",
+  "account_login_required_tip": "登录后才能查看该音源的每日推荐",
+  "recommend_go_login": "去登录",
+  "recommend_play_all": "播放全部",
+  "recommend_refresh": "刷新",
+  "recommend_loading": "加载中...",
+  "recommend_empty": "暂无推荐",
+  "recommend_load_failed": "推荐加载失败"
 }

@@ -29,12 +29,12 @@ export default {
       const size = iconSize.value
       return [
         {
-          to: '/search',
-          tips: t('search'),
-          icon: '#icon-search-2',
-          iconSize: '0 0 425.2 425.2',
+          to: '/recommend',
+          tips: t('recommend'),
+          icon: '#icon-thumbs-up',
+          iconSize: '0 0 512 512',
           size,
-          name: 'Search',
+          name: 'Recommend',
           enable: true,
         },
         {

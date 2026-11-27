@@ -173,6 +173,9 @@ const modules = {
     status: 'status',
     set_config: 'set_config',
   },
+  account: {
+    open_login: 'open_login',
+  },
 }
 
 
@@ -197,3 +200,4 @@ export const DISLIKE_EVENT_NAME = modules.dislike
 export const WIN_MAIN_RENDERER_EVENT_NAME = modules.winMain
 export const WIN_LYRIC_RENDERER_EVENT_NAME = modules.winLyric
 export const HOTKEY_RENDERER_EVENT_NAME = modules.hotKey
+export const ACCOUNT_EVENT_NAME = modules.account

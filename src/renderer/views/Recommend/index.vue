@@ -1,0 +1,204 @@
+<template>
+  <div :class="$style.recommend">
+    <div :class="$style.header">
+      <base-tab v-model="source" :list="sourceList" :class="$style.tab" @change="handleSourceChange" />
+      <div :class="$style.actions">
+        <span v-if="account" :class="$style.accountName">{{ account?.nickname || accountName }}</span>
+        <base-btn v-if="account" class="btn" min @click="load(true)">{{ $t('recommend_refresh') }}</base-btn>
+        <base-btn v-else class="btn" min @click="login">{{ $t('account_login') }}</base-btn>
+      </div>
+    </div>
+
+    <div v-if="!account" :class="$style.loginTip">
+      <p :class="$style.loginTitle">{{ $t('account_login_required_title', { name: accountName }) }}</p>
+      <p :class="$style.loginDesc">{{ $t('account_login_required_tip') }}</p>
+      <base-btn class="btn" @click="login">{{ $t('recommend_go_login') }}</base-btn>
+    </div>
+
+    <div v-else :class="$style.content">
+      <div :class="$style.listHeader">
+        <span>{{ account?.nickname || accountName }}</span>
+        <span :class="$style.date">{{ today }}</span>
+        <base-btn class="btn" min :disabled="!list.length || loading" @click="handlePlayList(0)">{{ $t('recommend_play_all') }}</base-btn>
+      </div>
+      <div :class="$style.list">
+        <material-online-list
+          :list="list"
+          :page="1"
+          :limit="limit"
+          :total="list.length"
+          :no-item="noItem"
+          @play-list="handlePlayList"
+        />
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, ref, watch } from '@common/utils/vueTools'
+import { accounts } from '@renderer/store/account'
+import { supportedAccountSources, getAccountApi } from '@renderer/utils/musicSdk/account'
+import { getDailyRecommend, saveAccount } from '@renderer/core/account'
+import { openAccountLogin } from '@renderer/utils/ipc'
+import { setTempList } from '@renderer/store/list/action'
+import { playList } from '@renderer/core/player/action'
+import { LIST_IDS } from '@common/constants'
+
+const source = ref<LX.OnlineSource>('wy')
+const list = ref<LX.Music.MusicInfoOnline[]>([])
+const loading = ref(false)
+const error = ref('')
+
+const account = computed(() => accounts[source.value])
+const accountApi = computed(() => getAccountApi(source.value))
+const accountName = computed(() => accountApi.value?.name ?? source.value)
+const limit = computed(() => list.value.length || 1)
+const today = new Date().toLocaleDateString()
+const noItem = computed(() => {
+  if (loading.value) return window.i18n.t('recommend_loading')
+  if (error.value) return error.value
+  return window.i18n.t('recommend_empty')
+})
+
+const sourceList = computed(() => {
+  return supportedAccountSources.map(id => ({
+    id,
+    label: getAccountApi(id)?.name ?? id,
+  }))
+})
+
+const load = async(force = false) => {
+  if (!account.value) {
+    list.value = []
+    return
+  }
+  loading.value = true
+  error.value = ''
+  try {
+    const result = await getDailyRecommend(source.value, force)
+    list.value = result.list
+  } catch (err) {
+    list.value = []
+    error.value = err instanceof Error && err.message ? err.message : window.i18n.t('recommend_load_failed')
+  } finally {
+    loading.value = false
+  }
+}
+
+const login = async() => {
+  const cookie = await openAccountLogin(source.value)
+  if (!cookie) return
+  const now = Date.now()
+  const base: LX.Account.Info = {
+    source: source.value,
+    cookie,
+    authType: 'password',
+    loginAt: now,
+    updatedAt: now,
+  }
+  const api = getAccountApi(source.value)
+  let info: LX.Account.Info | null = null
+  try {
+    info = api ? await api.check(base) : null
+  } catch {}
+  saveAccount(info ?? base)
+  await load(true)
+}
+
+const handleSourceChange = () => {
+  void load()
+}
+
+const handlePlayList = (index: number) => {
+  if (!list.value.length) return
+  const listId = `recommend__${source.value}`
+  void setTempList(listId, list.value).then(() => {
+    playList(LIST_IDS.TEMP, index)
+  })
+}
+
+watch(() => account.value?.updatedAt, () => {
+  void load()
+})
+
+watch(source, () => {
+  list.value = []
+  void load()
+}, { immediate: true })
+</script>
+
+<style lang="less" module>
+@import '@renderer/assets/styles/layout.less';
+
+.recommend {
+  height: 100%;
+  display: flex;
+  flex-flow: column nowrap;
+  position: relative;
+}
+.header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 15px;
+  height: 42px;
+  border-bottom: var(--color-list-header-border-bottom);
+}
+.tab {
+  flex: auto;
+}
+.actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.accountName {
+  .mixin-ellipsis-1();
+  max-width: 160px;
+  font-size: 13px;
+  color: var(--color-font-label);
+}
+.content {
+  flex: auto;
+  display: flex;
+  flex-flow: column nowrap;
+  min-height: 0;
+}
+.listHeader {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 15px;
+  font-size: 14px;
+}
+.date {
+  flex: auto;
+  color: var(--color-font-label);
+  font-size: 12px;
+}
+.list {
+  flex: auto;
+  position: relative;
+  min-height: 0;
+}
+.loginTip {
+  flex: auto;
+  display: flex;
+  flex-flow: column nowrap;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+}
+.loginTitle {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+.loginDesc {
+  font-size: 13px;
+  color: var(--color-font-label);
+  margin-bottom: 20px;
+}
+</style>

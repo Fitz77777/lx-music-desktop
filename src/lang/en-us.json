@@ -757,5 +757,21 @@
   "user_api_import_online__input_tip": "Please enter HTTP links, one per line for multiple links",
   "user_api_import_online__summary_failed_tip": "{n} failed:",
   "user_api_import_online__summary_success_tip": "Imported {n} successfully:",
-  "user_api_import_online__title": "Import Music API from network."
+  "user_api_import_online__title": "Import Music API from network.",
+  "recommend": "Recommend",
+  "setting__account": "Accounts",
+  "account_status_logged_in": "Signed in",
+  "account_status_not_logged_in": "Not signed in",
+  "account_status_expired": "Session expired",
+  "account_login": "Sign in",
+  "account_logout": "Sign out",
+  "account_refresh_status": "Refresh status",
+  "account_login_required_title": "Sign in to {name} first",
+  "account_login_required_tip": "Sign in to view this source's daily recommendations",
+  "recommend_go_login": "Sign in",
+  "recommend_play_all": "Play all",
+  "recommend_refresh": "Refresh",
+  "recommend_loading": "Loading...",
+  "recommend_empty": "No recommendations",
+  "recommend_load_failed": "Failed to load recommendations"
 }

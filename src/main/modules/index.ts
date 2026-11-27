@@ -1,4 +1,5 @@
 import registerUserApi from './userApi'
+import registerAccount from './account'
 import registerWinMain from './winMain'
 import registerHotKey from './hotKey'
 import registerTray from './tray'
@@ -10,6 +11,7 @@ let isRegistered = false
 export default () => {
   if (isRegistered) return
   registerUserApi()
+  registerAccount()
   registerCommonRenderers()
   registerWinMain()
   registerHotKey()
