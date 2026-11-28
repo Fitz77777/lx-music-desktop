@@ -773,5 +773,7 @@
   "recommend_refresh": "重新整理",
   "recommend_loading": "載入中...",
   "recommend_empty": "暫無推薦",
-  "recommend_load_failed": "推薦載入失敗"
+  "recommend_load_failed": "推薦載入失敗",
+  "recommend_daily_list_name": "{name} 每日推薦 {date}",
+  "recommend_collected": "今日推薦已收藏"
 }

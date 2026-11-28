@@ -32,7 +32,7 @@ export default ({
   const isShowMenu = ref(false)
 
   const menus = computed(() => {
-    return [
+    const items = [
       {
         name: t('lists__rename'),
         action: 'rename',
@@ -53,11 +53,15 @@ export default ({
         action: 'local_file',
         disabled: !menuControl.local_file,
       },
-      {
+    ]
+    // 只有能回源到在线歌单的列表才显示「更新」，本地快照（每日推荐收藏等）不显示
+    if (menuControl.sync) {
+      items.push({
         name: t('lists__sync'),
         action: 'sync',
-        disabled: !menuControl.sync,
-      },
+      })
+    }
+    items.push(
       {
         name: t('lists__source_detail'),
         action: 'sourceDetail',
@@ -78,7 +82,8 @@ export default ({
         action: 'remove',
         disabled: !menuControl.remove,
       },
-    ]
+    )
+    return items
   })
 
   const assertSupportDetail = (source, index) => {
@@ -109,7 +114,10 @@ export default ({
         menuControl.rename = true
         menuControl.remove = true
         source = userLists[index].source
-        menuControl.sync = !!source && !!musicSdk[source]?.songList
+        menuControl.sync = !!source &&
+          !!musicSdk[source]?.songList &&
+          !!userLists[index].sourceListId &&
+          !userLists[index].sourceListId.startsWith('recommend__')
         break
     }
     // menuControl.sort = !!getList(this.getTargetListInfo(index)?.id).length

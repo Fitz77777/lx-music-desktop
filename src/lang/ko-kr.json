@@ -764,5 +764,7 @@
   "recommend_refresh": "새로고침",
   "recommend_loading": "로딩 중...",
   "recommend_empty": "추천 없음",
-  "recommend_load_failed": "추천을 불러오지 못했습니다"
+  "recommend_load_failed": "추천을 불러오지 못했습니다",
+  "recommend_daily_list_name": "{name} 일일 추천 {date}",
+  "recommend_collected": "오늘의 추천을 이미 저장했습니다"
 }

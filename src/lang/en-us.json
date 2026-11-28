@@ -773,5 +773,7 @@
   "recommend_refresh": "Refresh",
   "recommend_loading": "Loading...",
   "recommend_empty": "No recommendations",
-  "recommend_load_failed": "Failed to load recommendations"
+  "recommend_load_failed": "Failed to load recommendations",
+  "recommend_daily_list_name": "{name} Daily Recommendations {date}",
+  "recommend_collected": "Today's recommendations are already collected"
 }

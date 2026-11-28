@@ -4,7 +4,6 @@
       <base-tab v-model="source" :list="sourceList" :class="$style.tab" @change="handleSourceChange" />
       <div :class="$style.actions">
         <span v-if="account" :class="$style.accountName">{{ account?.nickname || accountName }}</span>
-        <base-btn v-if="account" class="btn" min @click="load(true)">{{ $t('recommend_refresh') }}</base-btn>
         <base-btn v-else class="btn" min @click="login">{{ $t('account_login') }}</base-btn>
       </div>
     </div>
@@ -20,6 +19,8 @@
         <span>{{ account?.nickname || accountName }}</span>
         <span :class="$style.date">{{ today }}</span>
         <base-btn class="btn" min :disabled="!list.length || loading" @click="handlePlayList(0)">{{ $t('recommend_play_all') }}</base-btn>
+        <base-btn class="btn" min :disabled="!list.length || loading" @click="handleCollect">{{ $t('list__collect') }}</base-btn>
+        <base-btn class="btn" min :disabled="loading" @click="load(true)">{{ $t('recommend_refresh') }}</base-btn>
       </div>
       <div :class="$style.list">
         <material-online-list
@@ -41,8 +42,11 @@ import { accounts } from '@renderer/store/account'
 import { supportedAccountSources, getAccountApi } from '@renderer/utils/musicSdk/account'
 import { getDailyRecommend, saveAccount } from '@renderer/core/account'
 import { openAccountLogin } from '@renderer/utils/ipc'
-import { setTempList } from '@renderer/store/list/action'
+import { createUserList, setTempList } from '@renderer/store/list/action'
 import { playList } from '@renderer/core/player/action'
+import { userLists } from '@renderer/store/list/state'
+import { dialog } from '@renderer/plugins/Dialog'
+import { toMD5 } from '@renderer/utils'
 import { LIST_IDS } from '@common/constants'
 
 const source = ref<LX.OnlineSource>('wy')
@@ -115,6 +119,23 @@ const handlePlayList = (index: number) => {
   const listId = `recommend__${source.value}`
   void setTempList(listId, list.value).then(() => {
     playList(LIST_IDS.TEMP, index)
+  })
+}
+
+// 收藏当天推荐为本地歌单快照；不标记在线音源，避免出现无意义的「更新」
+const handleCollect = async() => {
+  if (!list.value.length) return
+  const date = new Date().toLocaleDateString()
+  const sourceListId = `recommend__${source.value}__${date}`
+  if (userLists.some(l => l.sourceListId == sourceListId)) {
+    void dialog({ message: window.i18n.t('recommend_collected') })
+    return
+  }
+  await createUserList({
+    name: window.i18n.t('recommend_daily_list_name', { name: accountName.value, date }),
+    id: `${source.value}_${toMD5(sourceListId)}`,
+    list: [...list.value],
+    sourceListId,
   })
 }
 

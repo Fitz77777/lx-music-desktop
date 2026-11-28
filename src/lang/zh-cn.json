@@ -773,5 +773,7 @@
   "recommend_refresh": "刷新",
   "recommend_loading": "加载中...",
   "recommend_empty": "暂无推荐",
-  "recommend_load_failed": "推荐加载失败"
+  "recommend_load_failed": "推荐加载失败",
+  "recommend_daily_list_name": "{name} 每日推荐 {date}",
+  "recommend_collected": "今日推荐已收藏"
 }
