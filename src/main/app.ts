@@ -10,6 +10,7 @@ import { createAppEvent, createDislikeEvent, createListEvent, createUserApiEvent
 import { isMac, log } from '@common/utils'
 import createWorkers from './worker'
 import { migrateDBData } from './utils/migrate'
+import { isNavigationTrusted } from './utils/trustedNavigation'
 import { openDirInExplorer } from '@common/utils/electron'
 import { setProxyByHost } from '@common/utils/request'
 
@@ -174,6 +175,11 @@ export const listenerAppEvent = (startApp: () => void) => {
         console.log('navigation to url:', navigationUrl.length > 130 ? navigationUrl.substring(0, 130) + '...' : navigationUrl)
         return
       }
+      // 第三方登录页等可信窗口：页面自身的跳转要放行，否则会停在半解析状态（白屏）
+      if (isNavigationTrusted(contents)) {
+        console.log('navigation (trusted) to url:', navigationUrl.length > 130 ? navigationUrl.substring(0, 130) + '...' : navigationUrl)
+        return
+      }
       if (!navigationUrlWhiteList.some(url => url.test(navigationUrl))) {
         event.preventDefault()
         return
@@ -181,6 +187,8 @@ export const listenerAppEvent = (startApp: () => void) => {
       console.log('navigation to url:', navigationUrl)
     })
     contents.setWindowOpenHandler(({ url }) => {
+      // 可信窗口（登录页）里的 window.open 放行，交给 Electron 新建窗口
+      if (isNavigationTrusted(contents)) return { action: 'allow' }
       if (!/^devtools/.test(url) && /^https?:\/\//.test(url)) {
         void shell.openExternal(url)
       }

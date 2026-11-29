@@ -1,6 +1,7 @@
 import { BrowserWindow } from 'electron'
 import { mainHandle } from '@common/mainIpc'
 import { ACCOUNT_EVENT_NAME } from '@common/ipcNames'
+import { trustNavigation } from '@main/utils/trustedNavigation'
 
 interface LoginInfo {
   url: string
@@ -43,6 +44,16 @@ const openLoginWindow = async(source: LX.OnlineSource): Promise<string | null> =
   })
 
   const win = browserWindow
+  // 登录页自身会做脚本跳转（/login → /#/login），放行该窗口内的导航，否则页面会白屏
+  trustNavigation(win.webContents)
+  win.webContents.on('did-create-window', (child) => {
+    trustNavigation(child.webContents)
+  })
+  win.webContents.on('did-fail-load', (event, errorCode, errorDescription, validatedURL, isMainFrame) => {
+    if (!isMainFrame) return
+    console.log('account login page load failed:', errorCode, errorDescription, validatedURL)
+  })
+
   await win.loadURL(info.url).catch(() => {})
 
   return new Promise<string | null>((resolve) => {
