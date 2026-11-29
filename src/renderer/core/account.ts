@@ -2,6 +2,7 @@ import { accounts, removeAccount, setAccount } from '@renderer/store/account'
 import { getAccountApi } from '@renderer/utils/musicSdk/account'
 import { deduplicationList } from '@renderer/utils'
 import { toNewMusicInfo } from '@common/utils/tools'
+import { markRawList } from '@common/utils/vueTools'
 
 const dailyCache = new Map<LX.OnlineSource, { date: string, data: LX.Account.DailyListInfo }>()
 
@@ -63,7 +64,8 @@ export const getDailyRecommend = async(source: LX.OnlineSource, force = false): 
   const data = await api.getDailyRecommend(account)
   // 在线列表拿到的是旧版结构（_types 等），要转成新的 MusicInfo，
   // 否则列表渲染时读 meta._qualitys 会报错、整页显示为空
-  const list = deduplicationList(data.list.map(m => toNewMusicInfo(m)) as LX.Music.MusicInfoOnline[])
+  // 与歌单 / 排行榜列表保持一致：markRaw，避免整份列表被 Vue 深度代理（也方便后续传给 IPC）
+  const list = markRawList(deduplicationList(data.list.map(m => toNewMusicInfo(m)) as LX.Music.MusicInfoOnline[]))
   const result = { ...data, list, total: list.length }
   dailyCache.set(source, { date, data: result })
   return result
