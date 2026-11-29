@@ -41,21 +41,18 @@ const accountApi = {
 
   async check(account) {
     if (!account?.cookie) return null
-    const kwToken = pickCookie(account.cookie, 'kw_token')
+    // 网页登录只写 userid / sid / uname3 / pic3，没有 kw_token（那是接口密码登录才有的）
     const userId = pickCookie(account.cookie, 'userid') || account.uid
-    if (!kwToken || !userId) return null
-    try {
-      const playlists = await requestRcmPlaylists(account)
-      if (!playlists.length) return null
-      return {
-        ...account,
-        uid: String(userId),
-        nickname: decode(pickCookie(account.cookie, 'uname3') || pickCookie(account.cookie, 'uname')) || account.nickname,
-        avatar: decode(pickCookie(account.cookie, 'pic3') || pickCookie(account.cookie, 'pic')) || account.avatar,
-        updatedAt: Date.now(),
-      }
-    } catch {
-      return null
+    if (!userId || userId == '0') return null
+    // 用推荐歌单接口做一次连通性校验：网络异常会抛出，交由上层区分「网络失败」和「登录失效」；
+    // 歌单为空不算失效（新账号 / 接口波动都可能返回空）
+    await requestRcmPlaylists(account)
+    return {
+      ...account,
+      uid: String(userId),
+      nickname: decode(pickCookie(account.cookie, 'uname3') || pickCookie(account.cookie, 'uname')) || account.nickname,
+      avatar: decode(pickCookie(account.cookie, 'pic3') || pickCookie(account.cookie, 'pic')) || account.avatar,
+      updatedAt: Date.now(),
     }
   },
 

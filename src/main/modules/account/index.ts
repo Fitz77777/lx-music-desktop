@@ -5,7 +5,10 @@ import { trustNavigation } from '@main/utils/trustedNavigation'
 
 interface LoginInfo {
   url: string
+  /** 判定「已登录」的 Cookie 名 */
   required: string[]
+  /** 额外校验（如 userid=0 属于未登录） */
+  isLoggedIn?: (cookies: Electron.Cookie[]) => boolean
 }
 
 const LOGIN_INFO: Partial<Record<LX.OnlineSource, LoginInfo>> = {
@@ -14,9 +17,24 @@ const LOGIN_INFO: Partial<Record<LX.OnlineSource, LoginInfo>> = {
     required: ['MUSIC_U'],
   },
   kw: {
+    // 酷我网页登录成功后写入的是 userid / sid / uname3 / pic3 等，
+    // 没有 kw_token（那是接口密码登录才会返回的），所以不能按 kw_token 判断
     url: 'https://www.kuwo.cn/',
-    required: ['kw_token', 'userid'],
+    required: ['userid'],
+    isLoggedIn(cookies) {
+      const userId = cookies.find(c => c.name == 'userid')?.value
+      return !!userId && userId != '0'
+    },
   },
+}
+
+const buildCookie = (cookies: Electron.Cookie[]) => {
+  const map = new Map<string, string>()
+  for (const cookie of cookies) {
+    if (!cookie.name || cookie.value == null) continue
+    if (!map.has(cookie.name)) map.set(cookie.name, cookie.value)
+  }
+  return Array.from(map, ([name, value]) => `${name}=${value}`).join('; ')
 }
 
 let browserWindow: Electron.BrowserWindow | null = null
@@ -44,7 +62,7 @@ const openLoginWindow = async(source: LX.OnlineSource): Promise<string | null> =
   })
 
   const win = browserWindow
-  // 登录页自身会做脚本跳转（/login → /#/login），放行该窗口内的导航，否则页面会白屏
+  // 登录页自身会做脚本跳转（/login → /#/login 等），放行该窗口内的导航，否则页面会白屏
   trustNavigation(win.webContents)
   win.webContents.on('did-create-window', (child) => {
     trustNavigation(child.webContents)
@@ -59,35 +77,38 @@ const openLoginWindow = async(source: LX.OnlineSource): Promise<string | null> =
   return new Promise<string | null>((resolve) => {
     let done = false
     let timer: ReturnType<typeof setInterval> | null = null
+    let lastCookie = ''
 
     const finish = (cookie: string | null) => {
       if (done) return
       done = true
       if (timer) clearInterval(timer)
       timer = null
-      if (win && !win.isDestroyed()) win.close()
+      if (!win.isDestroyed()) win.close()
       if (browserWindow === win) browserWindow = null
       resolve(cookie)
     }
 
     const check = async() => {
-      if (!win || win.isDestroyed()) {
-        finish(null)
+      if (win.isDestroyed()) {
+        finish(lastCookie || null)
         return
       }
       try {
         const cookies = await win.webContents.session.cookies.get({})
-        const names = new Set(cookies.map(c => c.name))
-        if (info.required.every(name => names.has(name))) {
-          finish(cookies.map(c => `${c.name}=${c.value}`).join('; '))
-        }
+        lastCookie = buildCookie(cookies)
+        const ok = info.isLoggedIn
+          ? info.isLoggedIn(cookies)
+          : info.required.every(name => cookies.some(c => c.name == name))
+        if (ok) finish(lastCookie)
       } catch {}
     }
 
-    timer = setInterval(() => { void check() }, 1000)
+    timer = setInterval(() => { void check() }, 800)
     void check()
 
-    win.on('closed', () => { finish(null) })
+    // 用户手动关闭窗口时，把当前 Cookie 交回上层校验（可能已经登录成功，只是没被及时检测到）
+    win.on('closed', () => { finish(lastCookie || null) })
     setTimeout(() => { finish(null) }, 5 * 60 * 1000)
   })
 }
