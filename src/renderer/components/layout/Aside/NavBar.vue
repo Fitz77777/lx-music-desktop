@@ -31,8 +31,8 @@ export default {
         {
           to: '/recommend',
           tips: t('recommend'),
-          icon: '#icon-thumbs-up',
-          iconSize: '0 0 512 512',
+          icon: '#icon-home',
+          iconSize: '0 0 24 24',
           size,
           name: 'Recommend',
           enable: true,
