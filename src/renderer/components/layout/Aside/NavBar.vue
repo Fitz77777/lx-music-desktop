@@ -33,7 +33,8 @@ export default {
           tips: t('recommend'),
           icon: '#icon-home',
           iconSize: '2 3 20 18',
-          size,
+          // 房子顶部是尖角，同样的外接框看着比其它图标小，放大一点做视觉补偿
+          size: `${Math.round(Number.parseInt(size) * 1.12)}px`,
           name: 'Recommend',
           enable: true,
         },
