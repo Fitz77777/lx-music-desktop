@@ -175,6 +175,7 @@ const modules = {
   },
   account: {
     open_login: 'open_login',
+    clear_login: 'clear_login',
   },
 }
 

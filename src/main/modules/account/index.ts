@@ -1,4 +1,4 @@
-import { BrowserWindow } from 'electron'
+import { BrowserWindow, session } from 'electron'
 import { mainHandle } from '@common/mainIpc'
 import { ACCOUNT_EVENT_NAME } from '@common/ipcNames'
 import { trustNavigation } from '@main/utils/trustedNavigation'
@@ -116,5 +116,12 @@ const openLoginWindow = async(source: LX.OnlineSource): Promise<string | null> =
 export default () => {
   mainHandle<LX.OnlineSource, string | null>(ACCOUNT_EVENT_NAME.open_login, async({ params }) => {
     return openLoginWindow(params)
+  })
+
+  // 退出登录时清掉登录窗口分区里的 Cookie，否则再次打开登录窗口会被旧 Cookie 直接判定为已登录
+  mainHandle<LX.OnlineSource, boolean>(ACCOUNT_EVENT_NAME.clear_login, async({ params }) => {
+    if (!LOGIN_INFO[params]) return false
+    await session.fromPartition(`persist:lx-account-${params}`).clearStorageData({ storages: ['cookies'] })
+    return true
   })
 }

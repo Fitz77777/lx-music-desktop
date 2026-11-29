@@ -15,6 +15,10 @@ export const openAccountLogin = async(source: LX.OnlineSource): Promise<string |
   return rendererInvoke<LX.OnlineSource, string | null>(ACCOUNT_EVENT_NAME.open_login, source)
 }
 
+export const clearAccountLogin = async(source: LX.OnlineSource): Promise<boolean> => {
+  return rendererInvoke<LX.OnlineSource, boolean>(ACCOUNT_EVENT_NAME.clear_login, source)
+}
+
 export const updateSetting = async(setting: Partial<LX.AppSetting>) => {
   await rendererInvoke(CMMON_EVENT_NAME.set_app_setting, setting)
 }
