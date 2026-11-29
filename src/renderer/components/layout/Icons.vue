@@ -194,7 +194,11 @@
       </g>
       <g id="icon-home" fill="currentColor">
         <!-- 0 0 24 24-->
-        <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+        <path d="M12 5.69l5 4.5V18h-2v-6H9v6H7v-7.81l5-4.5M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3z" />
+      </g>
+      <g id="icon-play-queue" fill="currentColor">
+        <!-- 0 0 24 24-->
+        <path d="M3 10h11v2H3v-2m0-4h11v2H3V6m0 8h7v2H3v-2m13 0v6l5-3-5-3z" />
       </g>
       <g id="icon-thumbs-up" fill="currentColor">
         <!-- 0 0 512 512-->

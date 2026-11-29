@@ -32,7 +32,7 @@ export default {
           to: '/recommend',
           tips: t('recommend'),
           icon: '#icon-home',
-          iconSize: '0 0 24 24',
+          iconSize: '2 3 20 18',
           size,
           name: 'Recommend',
           enable: true,
