@@ -6,7 +6,7 @@ transition(enter-active-class="animated slideInRight" leave-active-class="animat
     //- div(:class="$style.bg2")
     ControlBtnsLeftHeader(v-if="appSetting['common.controlBtnPosition'] == 'left'")
     ControlBtnsRightHeader(v-else)
-    div(:class="[$style.main, {[$style.showComment]: isShowPlayComment}]")
+    div(:class="[$style.main, {[$style.showComment]: isShowPlayComment, [$style.showQueue]: isShowPlayQueue}]")
       div.left(:class="$style.left")
         //- div(:class="$style.info")
         div(:class="$style.info")
@@ -19,6 +19,8 @@ transition(enter-active-class="animated slideInRight" leave-active-class="animat
       transition(enter-active-class="animated fadeIn" leave-active-class="animated fadeOut")
         LyricPlayer(v-if="visibled")
       music-comment(v-if="visibled" :class="$style.comment" :show="isShowPlayComment" :music-info="playMusicInfo.musicInfo" @close="hideComment")
+      div(v-if="visibled" :class="[$style.queue, { [$style.queueShow]: isShowPlayQueue }]")
+        play-queue
     transition(enter-active-class="animated fadeIn" leave-active-class="animated fadeOut")
       play-bar(v-if="visibled")
     transition(enter-active-class="animated-slow fadeIn" leave-active-class="animated-slow fadeOut")
@@ -32,17 +34,20 @@ import { isFullscreen } from '@renderer/store'
 import {
   isShowPlayerDetail,
   isShowPlayComment,
+  isShowPlayQueue,
   musicInfo,
   playMusicInfo,
 } from '@renderer/store/player/state'
 import {
   setShowPlayerDetail,
   setShowPlayComment,
+  setShowPlayQueue,
   setShowPlayLrcSelectContentLrc,
 } from '@renderer/store/player/action'
 import LyricPlayer from './LyricPlayer.vue'
 import PlayBar from './PlayBar.vue'
 import MusicComment from './components/MusicComment/index.vue'
+import PlayQueue from '@renderer/components/material/PlayQueue/index.vue'
 import ControlBtnsLeftHeader from './ControlBtnsLeftHeader.vue'
 import ControlBtnsRightHeader from './ControlBtnsRightHeader.vue'
 import { registerAutoHideMounse, unregisterAutoHideMounse } from './autoHideMounse'
@@ -57,6 +62,7 @@ export default {
     LyricPlayer,
     PlayBar,
     MusicComment,
+    PlayQueue,
   },
   setup() {
     const visibled = ref(false)
@@ -87,6 +93,7 @@ export default {
 
     const handleAfterLeave = () => {
       setShowPlayLrcSelectContentLrc(false)
+      setShowPlayQueue(false)
       hideComment(false)
       visibled.value = false
 
@@ -103,6 +110,7 @@ export default {
       playMusicInfo,
       isShowPlayerDetail,
       isShowPlayComment,
+      isShowPlayQueue,
       musicInfo,
       hide,
       handleContextMenu,
@@ -208,6 +216,20 @@ export default {
   margin: 0 30px;
   position: relative;
 
+  &.showQueue {
+    :global {
+      .left {
+        flex-basis: 18%;
+        .description p {
+          font-size: 12px;
+        }
+      }
+      .right {
+        flex-basis: 55%;
+      }
+    }
+  }
+
   &.showComment {
     :global {
       .left {
@@ -276,6 +298,25 @@ export default {
   opacity: 1;
   margin-left: 10px;
   transform: scaleX(0);
+}
+.queue {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 42%;
+  height: 100%;
+  margin-left: 10px;
+  border-radius: 10px;
+  overflow: hidden;
+  transform: translateX(110%);
+  opacity: 0;
+  transition: transform @transition-normal, opacity @transition-normal;
+  box-shadow: 0 0 10px var(--color-primary-alpha-800);
+
+  &.queueShow {
+    transform: translateX(0);
+    opacity: 1;
+  }
 }
 
 

@@ -14,6 +14,9 @@ div(:class="$style.footerLeftControlBtns")
   button(:class="[$style.footerLeftControlBtn, {[$style.active]: isShowPlayComment}]" :aria-label="$t('comment__show')" @click="toggleVisibleComment")
     svg(version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" width="95%" viewBox="0 0 24 24" space="preserve")
       use(xlink:href="#icon-comment")
+  button(:class="[$style.footerLeftControlBtn, {[$style.active]: isShowPlayQueue}]" :aria-label="$t('player__play_queue')" @click="toggleVisibleQueue")
+    svg(version="1.1" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" width="95%" viewBox="0 0 24 24" space="preserve")
+      use(xlink:href="#icon-play-queue")
   common-sound-effect-btn
   common-playback-rate-btn
   common-volume-btn
@@ -32,11 +35,13 @@ import { useI18n } from '@renderer/plugins/i18n'
 import {
   isShowLrcSelectContent,
   isShowPlayComment,
+  isShowPlayQueue,
   playMusicInfo,
 } from '@renderer/store/player/state'
 import {
   setShowPlayLrcSelectContentLrc,
   setShowPlayComment,
+  setShowPlayQueue,
 } from '@renderer/store/player/action'
 
 import useNextTogglePlay from '@renderer/utils/compositions/useNextTogglePlay'
@@ -57,6 +62,12 @@ export default {
     }
     const toggleVisibleComment = () => {
       setShowPlayComment(!isShowPlayComment.value)
+    }
+    const toggleVisibleQueue = () => {
+      const show = !isShowPlayQueue.value
+      // 评论与播放列表共用右侧面板，互斥
+      if (show) setShowPlayComment(false)
+      setShowPlayQueue(show)
     }
     const {
       nextTogglePlayName,
@@ -91,6 +102,8 @@ export default {
       isShowLrcSelectContent,
       toggleVisibleLrc,
       isShowPlayComment,
+      isShowPlayQueue,
+      toggleVisibleQueue,
       toggleVisibleComment,
       nextTogglePlayName,
       toggleNextPlayMode,
