@@ -36,7 +36,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from '@common/utils/vueTools'
+import { computed, ref, toRaw, watch } from '@common/utils/vueTools'
 import { accounts } from '@renderer/store/account'
 import { supportedAccountSources, getAccountApi } from '@renderer/utils/musicSdk/account'
 import { getDailyDateKey, getDailyRecommend, saveAccount } from '@renderer/core/account'
@@ -65,6 +65,8 @@ const collected = computed(() => !!collectedList.value)
 const noItem = computed(() => {
   if (loading.value) return window.i18n.t('recommend_loading')
   if (error.value) return error.value
+  // 有数据时必须返回空字符串，否则列表会被「空状态」遮住
+  if (list.value.length) return ''
   return window.i18n.t('recommend_empty')
 })
 
@@ -144,7 +146,9 @@ const handleCollect = async() => {
   await createUserList({
     name: window.i18n.t('recommend_daily_list_name', { name: accountName.value, date: today.value }),
     id: `${source.value}_${toMD5(sourceListId.value)}`,
-    list: [...list.value],
+    // 传给 IPC 前必须去掉响应式代理，否则主进程 structuredClone 会报
+    // 「An object could not be cloned」，歌单一首歌都写不进去
+    list: list.value.map(toRaw),
     sourceListId: sourceListId.value,
   })
 }
