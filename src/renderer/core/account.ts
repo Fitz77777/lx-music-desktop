@@ -1,5 +1,7 @@
 import { accounts, removeAccount, setAccount } from '@renderer/store/account'
 import { getAccountApi } from '@renderer/utils/musicSdk/account'
+import { deduplicationList } from '@renderer/utils'
+import { toNewMusicInfo } from '@common/utils/tools'
 
 const dailyCache = new Map<LX.OnlineSource, { date: string, data: LX.Account.DailyListInfo }>()
 
@@ -59,6 +61,10 @@ export const getDailyRecommend = async(source: LX.OnlineSource, force = false): 
   if (!force && cached?.date == date) return cached.data
 
   const data = await api.getDailyRecommend(account)
-  dailyCache.set(source, { date, data })
-  return data
+  // 在线列表拿到的是旧版结构（_types 等），要转成新的 MusicInfo，
+  // 否则列表渲染时读 meta._qualitys 会报错、整页显示为空
+  const list = deduplicationList(data.list.map(m => toNewMusicInfo(m)) as LX.Music.MusicInfoOnline[])
+  const result = { ...data, list, total: list.length }
+  dailyCache.set(source, { date, data: result })
+  return result
 }
