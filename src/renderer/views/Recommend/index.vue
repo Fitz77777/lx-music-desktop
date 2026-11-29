@@ -19,7 +19,7 @@
         <span>{{ account?.nickname || accountName }}</span>
         <span :class="$style.date">{{ today }}</span>
         <base-btn class="btn" min :disabled="!list.length || loading" @click="handlePlayList(0)">{{ $t('recommend_play_all') }}</base-btn>
-        <base-btn class="btn" min :disabled="!list.length || loading" @click="handleCollect">{{ $t('list__collect') }}</base-btn>
+        <base-btn class="btn" min :disabled="!list.length || loading" @click="handleCollect">{{ collected ? $t('recommend_collected_btn') : $t('list__collect') }}</base-btn>
         <base-btn class="btn" min :disabled="loading" @click="load(true)">{{ $t('recommend_refresh') }}</base-btn>
       </div>
       <div :class="$style.list">
@@ -40,9 +40,9 @@
 import { computed, ref, watch } from '@common/utils/vueTools'
 import { accounts } from '@renderer/store/account'
 import { supportedAccountSources, getAccountApi } from '@renderer/utils/musicSdk/account'
-import { getDailyRecommend, saveAccount } from '@renderer/core/account'
+import { getDailyDateKey, getDailyRecommend, saveAccount } from '@renderer/core/account'
 import { openAccountLogin } from '@renderer/utils/ipc'
-import { createUserList, setTempList } from '@renderer/store/list/action'
+import { createUserList, removeUserList, setTempList } from '@renderer/store/list/action'
 import { playList } from '@renderer/core/player/action'
 import { userLists } from '@renderer/store/list/state'
 import { dialog } from '@renderer/plugins/Dialog'
@@ -58,7 +58,11 @@ const account = computed(() => accounts[source.value])
 const accountApi = computed(() => getAccountApi(source.value))
 const accountName = computed(() => accountApi.value?.name ?? source.value)
 const limit = computed(() => list.value.length || 1)
-const today = new Date().toLocaleDateString()
+// 日期键同时用于展示和收藏快照，跨天后重新加载时刷新
+const today = ref(getDailyDateKey())
+const sourceListId = computed(() => `recommend__${source.value}__${today.value}`)
+const collectedList = computed(() => userLists.find(l => l.sourceListId == sourceListId.value))
+const collected = computed(() => !!collectedList.value)
 const noItem = computed(() => {
   if (loading.value) return window.i18n.t('recommend_loading')
   if (error.value) return error.value
@@ -77,6 +81,7 @@ const load = async(force = false) => {
     list.value = []
     return
   }
+  today.value = getDailyDateKey()
   loading.value = true
   error.value = ''
   try {
@@ -123,19 +128,25 @@ const handlePlayList = (index: number) => {
 }
 
 // 收藏当天推荐为本地歌单快照；不标记在线音源，避免出现无意义的「更新」
+// 已收藏后再点一次是取消收藏（与手机版 / 车机版一致）
 const handleCollect = async() => {
   if (!list.value.length) return
-  const date = new Date().toLocaleDateString()
-  const sourceListId = `recommend__${source.value}__${date}`
-  if (userLists.some(l => l.sourceListId == sourceListId)) {
-    void dialog({ message: window.i18n.t('recommend_collected') })
+  const target = collectedList.value
+  if (target) {
+    const confirmed = await dialog.confirm({
+      message: window.i18n.t('collect_cancel_tip', { name: target.name }),
+      cancelButtonText: window.i18n.t('cancel_button_text'),
+      confirmButtonText: window.i18n.t('collect_cancel_confirm'),
+    })
+    if (!confirmed) return
+    await removeUserList([target.id])
     return
   }
   await createUserList({
-    name: window.i18n.t('recommend_daily_list_name', { name: accountName.value, date }),
-    id: `${source.value}_${toMD5(sourceListId)}`,
+    name: window.i18n.t('recommend_daily_list_name', { name: accountName.value, date: today.value }),
+    id: `${source.value}_${toMD5(sourceListId.value)}`,
     list: [...list.value],
-    sourceListId,
+    sourceListId: sourceListId.value,
   })
 }
 

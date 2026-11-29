@@ -775,5 +775,8 @@
   "recommend_empty": "No recommendations",
   "recommend_load_failed": "Failed to load recommendations",
   "recommend_daily_list_name": "{name} Daily Recommendations {date}",
-  "recommend_collected": "Today's recommendations are already collected"
+  "recommend_collected": "Today's recommendations are already collected",
+  "collect_cancel_tip": "Remove \"{name}\" from My List?",
+  "collect_cancel_confirm": "Remove",
+  "recommend_collected_btn": "Collected"
 }

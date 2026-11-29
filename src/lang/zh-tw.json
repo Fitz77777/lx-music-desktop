@@ -775,5 +775,8 @@
   "recommend_empty": "暫無推薦",
   "recommend_load_failed": "推薦載入失敗",
   "recommend_daily_list_name": "{name} 每日推薦 {date}",
-  "recommend_collected": "今日推薦已收藏"
+  "recommend_collected": "今日推薦已收藏",
+  "collect_cancel_tip": "確定取消收藏「{name}」嗎？",
+  "collect_cancel_confirm": "取消收藏",
+  "recommend_collected_btn": "已收藏"
 }
