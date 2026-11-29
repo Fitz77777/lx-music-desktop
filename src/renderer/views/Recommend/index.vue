@@ -123,7 +123,8 @@ const handleSourceChange = () => {
 const handlePlayList = (index: number) => {
   if (!list.value.length) return
   const listId = `recommend__${source.value}`
-  void setTempList(listId, list.value).then(() => {
+  // 传给 IPC 的必须是普通数组，直接传响应式数组会报 An object could not be cloned
+  void setTempList(listId, [...list.value]).then(() => {
     playList(LIST_IDS.TEMP, index)
   })
 }
