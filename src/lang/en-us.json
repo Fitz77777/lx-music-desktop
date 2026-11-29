@@ -83,6 +83,7 @@
   "leaderboard": "Charts",
   "list__add_to": "Add to ...",
   "list__collect": "Collect",
+  "list__collected": "Collected",
   "list__copy_name": "Copy Name",
   "list__dislike": "Dislike",
   "list__download": "Download",
@@ -777,6 +778,5 @@
   "recommend_daily_list_name": "{name} Daily Recommendations {date}",
   "recommend_collected": "Today's recommendations are already collected",
   "collect_cancel_tip": "Remove \"{name}\" from My List?",
-  "collect_cancel_confirm": "Remove",
-  "recommend_collected_btn": "Collected"
+  "collect_cancel_confirm": "Remove"
 }

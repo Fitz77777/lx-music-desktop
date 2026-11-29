@@ -19,7 +19,7 @@
         <span>{{ account?.nickname || accountName }}</span>
         <span :class="$style.date">{{ today }}</span>
         <base-btn class="btn" min :disabled="!list.length || loading" @click="handlePlayList(0)">{{ $t('recommend_play_all') }}</base-btn>
-        <base-btn class="btn" min :disabled="!list.length || loading" @click="handleCollect">{{ collected ? $t('recommend_collected_btn') : $t('list__collect') }}</base-btn>
+        <base-btn class="btn" min :disabled="!list.length || loading" @click="handleCollect">{{ collected ? $t('list__collected') : $t('list__collect') }}</base-btn>
         <base-btn class="btn" min :disabled="loading" @click="load(true)">{{ $t('recommend_refresh') }}</base-btn>
       </div>
       <div :class="$style.list">

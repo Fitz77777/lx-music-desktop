@@ -83,6 +83,7 @@
   "leaderboard": "排行榜",
   "list__add_to": "加入到...",
   "list__collect": "收藏",
+  "list__collected": "已收藏",
   "list__copy_name": "複製歌曲名",
   "list__dislike": "不喜歡",
   "list__download": "下載",
@@ -777,6 +778,5 @@
   "recommend_daily_list_name": "{name} 每日推薦 {date}",
   "recommend_collected": "今日推薦已收藏",
   "collect_cancel_tip": "確定取消收藏「{name}」嗎？",
-  "collect_cancel_confirm": "取消收藏",
-  "recommend_collected_btn": "已收藏"
+  "collect_cancel_confirm": "取消收藏"
 }

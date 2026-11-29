@@ -21,7 +21,7 @@
           :disabled="!!listDetailInfo.noItemLabel"
           @click="addSongListDetail(listDetailInfo.id, listDetailInfo.source, listDetailInfo.info.name)"
         >
-          {{ $t('list__collect') }}
+          {{ collected ? $t('list__collected') : $t('list__collect') }}
         </base-btn>
         <base-btn :class="$style.headerRightBtn" @click="handleBack">{{ $t('back') }}</base-btn>
       </div>
@@ -42,10 +42,11 @@
 </template>
 
 <script lang="ts">
-import { ref, watch } from '@common/utils/vueTools'
+import { computed, ref, watch } from '@common/utils/vueTools'
 import { listDetailInfo } from '@renderer/store/songList/state'
 import { setVisibleListDetail } from '@renderer/store/songList/action'
 import { useRouter } from '@common/utils/vueRouter'
+import { findCollectedList } from '@renderer/utils/collect'
 import { addSongListDetail, playSongListDetail } from './action'
 import useList from './useList'
 import useKeyBack from './useKeyBack'
@@ -117,6 +118,10 @@ export default {
     } = useList()
 
 
+    const collected = computed(() => listDetailInfo.id
+      ? !!findCollectedList([`${listDetailInfo.source}__${listDetailInfo.id}`, listDetailInfo.id])
+      : false)
+
     const togglePage = (page: number) => {
       void getListData(source.value, id.value, page, refresh.value)
     }
@@ -149,6 +154,7 @@ export default {
       listDetailInfo,
       listRef,
       togglePage,
+      collected,
       addSongListDetail,
       playSongListDetail,
       handlePlayList,

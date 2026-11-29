@@ -1,5 +1,6 @@
 import { computed, ref, reactive, nextTick } from '@common/utils/vueTools'
 import { useI18n } from '@renderer/plugins/i18n'
+import { findCollectedList } from '@renderer/utils/collect'
 import { addSongListDetail, playSongListDetail } from '../action'
 
 export default ({
@@ -13,6 +14,14 @@ export default ({
   const t = useI18n()
   const menuLocation = reactive({ x: 0, y: 0 })
   const isShowMenu = ref(false)
+  const currentIndex = ref(-1)
+
+  // 当前右键的榜单是否已收藏，弹窗里「收藏」显示为「已收藏」
+  const collected = computed(() => {
+    const board = list[currentIndex.value]
+    if (!board) return false
+    return !!findCollectedList([`board__${board.id}`, board.id])
+  })
 
   const menus = computed(() => {
     return [
@@ -22,7 +31,7 @@ export default ({
         disabled: false,
       },
       {
-        name: t('list__collect'),
+        name: collected.value ? t('list__collected') : t('list__collect'),
         action: 'collect',
         disabled: false,
       },
@@ -31,6 +40,7 @@ export default ({
 
 
   const showMenu = (event, index) => {
+    currentIndex.value = index
     menuLocation.x = event.pageX
     menuLocation.y = event.pageY
 

@@ -1,11 +1,10 @@
-import { tempListMeta, userLists } from '@renderer/store/list/state'
-import { dialog } from '@renderer/plugins/Dialog'
-import syncSourceList from '@renderer/store/list/syncSourceList'
+import { tempListMeta } from '@renderer/store/list/state'
 import { getListDetail, getListDetailAll } from '@renderer/store/songList/action'
 import { createUserList, setTempList } from '@renderer/store/list/action'
 import { playList } from '@renderer/core/player/action'
 import { LIST_IDS } from '@common/constants'
 import { toMD5 } from '@renderer/utils'
+import { cancelCollectedList, findCollectedList } from '@renderer/utils/collect'
 
 const getListId = (id: string, source: LX.OnlineSource) => `${source}__${id}`
 
@@ -13,15 +12,11 @@ export const addSongListDetail = async(id: string, source: LX.OnlineSource, name
   // console.log(this.listDetail.info)
   // if (!this.listDetail.info.name) return
   const listId = getListId(id, source)
-  const targetList = userLists.find(l => l.sourceListId == listId)
+  // 兼容历史数据的两种 sourceListId 写法
+  const targetList = findCollectedList([listId, id])
   if (targetList) {
-    const confirm = await dialog.confirm({
-      message: window.i18n.t('duplicate_list_tip', { name: targetList.name }),
-      cancelButtonText: window.i18n.t('lists__import_part_button_cancel'),
-      confirmButtonText: window.i18n.t('confirm_button_text'),
-    })
-    if (!confirm) return
-    void syncSourceList(targetList)
+    // 已收藏：再点一次是取消收藏（与手机版 / 车机版一致）
+    await cancelCollectedList(targetList)
     return
   }
 
