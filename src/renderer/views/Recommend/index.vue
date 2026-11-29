@@ -4,7 +4,6 @@
       <base-tab v-model="source" :list="sourceList" :class="$style.tab" @change="handleSourceChange" />
       <div :class="$style.actions">
         <span v-if="account" :class="$style.accountName">{{ account?.nickname || accountName }}</span>
-        <base-btn v-else class="btn" min @click="login">{{ $t('account_login') }}</base-btn>
       </div>
     </div>
 
