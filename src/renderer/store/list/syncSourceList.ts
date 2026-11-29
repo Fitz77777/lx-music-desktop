@@ -12,7 +12,12 @@ const fetchList = async(id: string, source: LX.OnlineSource, sourceListId: strin
     const id = sourceListId.replace(/^board__/, '')
     promise = id ? getBoardListAll(id, true) : Promise.reject(new Error('id not defined: ' + sourceListId))
   } else {
-    promise = getListDetailAll(sourceListId, source, true)
+    // 历史数据里歌单的 sourceListId 可能是「原始 id」或「source__id」，
+    // 后者在同步时要先去掉前缀，否则会把 wy__123 当成完整的歌单 id 去请求
+    const listId = sourceListId.startsWith(`${source}__`)
+      ? sourceListId.slice(source.length + 2)
+      : sourceListId
+    promise = getListDetailAll(listId, source, true)
   }
   return promise.finally(() => {
     setFetchingListStatus(id, false)
