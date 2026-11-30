@@ -232,6 +232,7 @@ jobs:
           npm run publish:linux:deb:arm64
           npm run publish:linux:deb:armv7l
           npm run publish:linux:rpm
+          npm run publish:linux:pacman
           # 每个 Linux 目标发布时都会重写 latest-linux.yml，AppImage 必须最后发布，
           # 否则自动更新会拿到 deb / pacman 包
           npm run publish:linux:appImage
@@ -242,4 +243,11 @@ jobs:
       - name: Generate file MD5
         run: |
           cd build
-          md5sum *.deb *.rpm *.pacman *.AppImage
+          # 某些目标可能被临时关掉，用 nullglob 避免某个通配符没匹配到文件时 md5sum 直接失败
+          shopt -s nullglob
+          files=(*.deb *.rpm *.pacman *.AppImage)
+          if [ ${#files[@]} -gt 0 ]; then
+            md5sum "${files[@]}"
+          else
+            echo "no linux packages found"
+          fi
