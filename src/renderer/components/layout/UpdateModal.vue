@@ -80,11 +80,13 @@ material-modal(:show="versionInfo.showModal" max-width="60%" @close="handleClose
           strong.hover.underline(aria-label="点击打开" @click="handleOpenUrl('https://lyswhut.github.io/lx-music-doc/desktop/faq')") 桌面版常见问题
           | 。
         p(v-if="progress") 当前下载进度：{{ progress }}
+        p(v-else-if="versionInfo.isPortable" :class="$style.err") 当前是绿色版（7z / 便携版），无法自动安装更新，请点击上方「软件发布页」手动下载新版本。
         p(v-else-if="versionInfo.status == 'error'" :class="$style.err") 自动更新失败，可以稍后重试，或到上方发布页手动下载。{{ versionInfo.errorMessage ? `（${versionInfo.errorMessage}）` : '' }}
         p(v-else) &nbsp;
       div(:class="$style.btns")
         base-btn(:class="$style.btn2" @click="handleIgnoreClick") {{ isIgnored ? '取消忽略' : '忽略更新该版本' }}
         base-btn(v-if="versionInfo.status == 'downloading'" :class="$style.btn2" disabled) 下载更新中...
+        base-btn(v-else-if="versionInfo.isPortable" :class="$style.btn2" @click="handleOpenUrl('https://github.com/Fitz77777/lx-music-desktop/releases')") 打开发布页下载
         base-btn(v-else :class="$style.btn2" @click="handleDownloadClick") 下载更新
 </template>
 

@@ -25,6 +25,7 @@ window.lx = {
   restorePlayInfo: null,
   worker: createWorkers(),
   isProd: process.env.NODE_ENV == 'production',
+  isPortable: false,
   rootOffset: window.dt ? 0 : 8,
   apiInitPromise: [Promise.resolve(false), true, () => {}],
 }

@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { existsSync, mkdirSync, renameSync } from 'fs'
+import { existsSync, mkdirSync, readdirSync, renameSync } from 'fs'
 import { app, shell, screen, nativeTheme, dialog } from 'electron'
 import { URL_SCHEME_RXP } from '@common/constants'
 import { getProxy, getTheme, initHotKey, initSetting, parseEnvParams } from './utils'
@@ -14,6 +14,23 @@ import { isNavigationTrusted } from './utils/trustedNavigation'
 import { openDirInExplorer } from '@common/utils/electron'
 import { setProxyByHost } from '@common/utils/request'
 
+/**
+ * 是否是绿色版 / 便携版（无法自动安装更新）。
+ *
+ * - electron-builder 的 portable 目标会带 PORTABLE_EXECUTABLE_* 环境变量；
+ * - 7z 绿色版就是一个解包目录，靠「同目录下没有 NSIS 卸载程序」来识别。
+ */
+const isPortableApp = () => {
+  if (process.platform != 'win32') return false
+  if (process.env.PORTABLE_EXECUTABLE_DIR ?? process.env.PORTABLE_EXECUTABLE_FILE) return true
+  try {
+    const dir = path.dirname(process.execPath)
+    return !readdirSync(dir).some(file => /^Uninstall .*\.exe$/i.test(file))
+  } catch {
+    return false
+  }
+}
+
 export const initGlobalData = () => {
   const envParams = parseEnvParams()
   // envParams.cmdParams.dt = !!envParams.cmdParams.dt
@@ -21,6 +38,7 @@ export const initGlobalData = () => {
   global.envParams = {
     cmdParams: envParams.cmdParams,
     deeplink: envParams.deeplink,
+    isPortable: isPortableApp(),
   }
   global.lx = {
     inited: false,

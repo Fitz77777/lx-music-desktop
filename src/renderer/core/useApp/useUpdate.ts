@@ -191,6 +191,13 @@ export default () => {
     })
   })
 
+  // 绿色版 / 便携版无法自动安装更新：环境信息就绪后直接弹「发现新版本」，只留手动下载入口
+  watch(() => versionInfo.isPortable, (isPortable) => {
+    if (!isPortable) return
+    clearUpdateTimeout()
+    void nextTick(() => { showUpdateModal() })
+  }, { immediate: true })
+
   watch(() => versionInfo.showModal, (visible) => {
     if (visible || isShowedChangeLog || versionInfo.status == 'downloaded') return
     setTimeout(() => {

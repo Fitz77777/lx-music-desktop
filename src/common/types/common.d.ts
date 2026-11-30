@@ -55,6 +55,8 @@ declare namespace LX {
     deeplink?: string | null
     cmdParams: CmdParams
     workAreaSize?: Electron.Size
+    /** 绿色版（7z）/ 便携版：无法自动安装更新，只能手动下载 */
+    isPortable?: boolean
   }
 
   interface HotKey {

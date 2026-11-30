@@ -20,6 +20,8 @@ interface Lx {
     download: DownloadTypes
   }
   isProd: boolean
+  /** 绿色版 / 便携版：不能自动安装更新 */
+  isPortable: boolean
   songListInfo: {
     fromName: string
     searchKey: string | null

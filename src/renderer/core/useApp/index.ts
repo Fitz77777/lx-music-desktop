@@ -1,6 +1,6 @@
 import { checkUpdate, getEnvParams, getViewPrevState, sendInited } from '@renderer/utils/ipc'
 
-import { proxy, isFullscreen, themeId } from '@renderer/store'
+import { proxy, isFullscreen, themeId, versionInfo } from '@renderer/store'
 import { appSetting } from '@renderer/store/setting'
 
 import useSync from './useSync'
@@ -40,6 +40,8 @@ export default () => {
   useSettingSync()
 
   void getEnvParams().then(envParams => {
+    window.lx.isPortable = !!envParams.isPortable
+    versionInfo.isPortable = window.lx.isPortable
     // 移除代理相关的环境变量设置，防止请求库自动应用它们
     // eslint-disable-next-line no-undef
     // const processEnv = ENVIRONMENT

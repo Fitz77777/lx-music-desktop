@@ -178,6 +178,8 @@ const checkUpdate = () => {
   // }
   // isFirstCheckedUpdate = false
 
+  // 绿色版 / 便携版无法自动安装更新，界面会引导手动下载，这里不再向 updater 发检查
+  if (global.envParams.isPortable) return
   // 由于集合安装包中不包含win arm版，这将会导致arm版更新失败
   if (isWin && process.arch.includes('arm')) {
     handleSendEvent({ type: WIN_MAIN_RENDERER_EVENT_NAME.update_error, info: 'failed' })
