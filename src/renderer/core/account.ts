@@ -1,6 +1,6 @@
 import { accounts, removeAccount, setAccount } from '@renderer/store/account'
 import { getAccountApi } from '@renderer/utils/musicSdk/account'
-import { openAccountLogin } from '@renderer/utils/ipc'
+import { clearAccountLogin, openAccountLogin } from '@renderer/utils/ipc'
 import { deduplicationList } from '@renderer/utils'
 import { toNewMusicInfo } from '@common/utils/tools'
 import { markRawList } from '@common/utils/vueTools'
@@ -63,10 +63,14 @@ export const loginByWebWindow = async(source: LX.OnlineSource): Promise<WebLogin
   try {
     info = await api.check(base)
   } catch {
+    info = null
+  }
+  // 校验不通过说明拿到的 Cookie 无效（常见于分区里残留的旧登录态）：
+  // 不保存账号，同时把分区清掉，下一次点登录一定能看到真正的登录页
+  if (!info) {
+    await clearAccountLogin(source)
     return { status: 'failed' }
   }
-  // 校验不通过说明 Cookie 无效，不能把它当成已登录账号存下来
-  if (!info) return { status: 'failed' }
   saveAccount(info)
   return { status: 'ok', account: info }
 }

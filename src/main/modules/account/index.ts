@@ -48,20 +48,30 @@ const openLoginWindow = async(source: LX.OnlineSource): Promise<string | null> =
     browserWindow = null
   }
 
-  browserWindow = new BrowserWindow({
+  const partition = `persist:lx-account-${source}`
+  // 打开前先清掉该音源分区里的旧 Cookie：
+  // 退出登录后残留的旧登录态会让窗口一打开就被判定成「已登录」并立刻关闭，
+  // 用户看到的现象就是「没弹网页，直接提示登录失败」。
+  try {
+    await session.fromPartition(partition).clearStorageData({ storages: ['cookies'] })
+  } catch {}
+
+  const win = new BrowserWindow({
     width: 1000,
     height: 760,
     title: '登录',
     autoHideMenuBar: true,
     webPreferences: {
-      partition: `persist:lx-account-${source}`,
+      partition,
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
     },
   })
 
-  const win = browserWindow
+  // 这里在 await 之后赋值是安全的：登录窗口同一时间只会有一个，旧窗口在上面已经销毁
+  // eslint-disable-next-line require-atomic-updates
+  browserWindow = win
   // 登录页自身会做脚本跳转（/login → /#/login 等），放行该窗口内的导航，否则页面会白屏
   trustNavigation(win.webContents)
   win.webContents.on('did-create-window', (child) => {

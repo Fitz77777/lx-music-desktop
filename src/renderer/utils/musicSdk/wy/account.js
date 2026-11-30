@@ -1,5 +1,6 @@
 import { httpFetch } from '../../request'
 import musicDetailApi from './musicDetail'
+import { clearAccountLogin } from '../../ipc'
 
 const USER_AGENT = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.90 Safari/537.36'
 
@@ -60,6 +61,8 @@ const accountApi = {
         form: {},
       }).promise
     } catch {}
+    // 清掉登录窗口分区里的 Cookie，否则下次打开登录窗口会直接带着旧登录态
+    await clearAccountLogin('wy')
   },
 
   async getDailyRecommend(account) {
