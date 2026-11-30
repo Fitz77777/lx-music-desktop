@@ -766,6 +766,8 @@
   "account_status_logged_in": "Signed in",
   "account_status_not_logged_in": "Not signed in",
   "account_status_expired": "Session expired",
+  "account_login_failed": "Login failed",
+  "account_check_failed": "Session check failed",
   "account_login": "Sign in",
   "account_logout": "Sign out",
   "account_refresh_status": "Refresh status",

@@ -11,6 +11,9 @@ export const normalizeCookie = raw => {
   return cookie
 }
 
+/** 网易云表示「需要登录 / 登录已失效」的业务码 */
+const isAuthRequiredCode = code => code == 301 || code == -462
+
 const requestAccountInfo = async cookie => {
   const { body, statusCode } = await httpFetch('https://music.163.com/api/nuser/account/get', {
     headers: {
@@ -18,7 +21,9 @@ const requestAccountInfo = async cookie => {
       Cookie: normalizeCookie(cookie),
     },
   }).promise
-  if (statusCode != 200 || body.code != 200) throw new Error('网易云账号信息获取失败')
+  if (statusCode != 200) throw new Error('网易云账号信息获取失败')
+  if (isAuthRequiredCode(body.code)) throw new Error('AUTH_REQUIRED')
+  if (body.code != 200) throw new Error(body.message ?? '网易云账号信息获取失败')
   if (!body.account) return null
   return {
     uid: String(body.account.id ?? body.profile?.userId ?? ''),
@@ -36,8 +41,11 @@ const accountApi = {
       const info = await requestAccountInfo(account.cookie)
       if (!info) return null
       return { ...account, ...info, updatedAt: Date.now() }
-    } catch {
-      return null
+    } catch (err) {
+      // 只有服务端明确说没登录才算失效；网络异常继续抛给调用方，
+      // 否则一次临时断网就会把本地账号清掉
+      if (err instanceof Error && err.message == 'AUTH_REQUIRED') return null
+      throw err
     }
   },
 

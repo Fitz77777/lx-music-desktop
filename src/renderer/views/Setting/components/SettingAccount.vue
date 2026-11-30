@@ -15,9 +15,9 @@ dd
 <script setup lang="ts">
 import { computed } from '@common/utils/vueTools'
 import { accounts } from '@renderer/store/account'
-import { refreshAccount, saveAccount, logoutAccount } from '@renderer/core/account'
+import { refreshAccount, loginByWebWindow, logoutAccount } from '@renderer/core/account'
 import { supportedAccountSources, getAccountApi } from '@renderer/utils/musicSdk/account'
-import { openAccountLogin } from '@renderer/utils/ipc'
+import { dialog } from '@renderer/plugins/Dialog'
 
 const sourceList = computed(() => supportedAccountSources.map(id => ({
   id,
@@ -25,26 +25,17 @@ const sourceList = computed(() => supportedAccountSources.map(id => ({
 })))
 
 const handleLogin = async(source: LX.OnlineSource) => {
-  const cookie = await openAccountLogin(source)
-  if (!cookie) return
-  const now = Date.now()
-  const base: LX.Account.Info = {
-    source,
-    cookie,
-    authType: 'password',
-    loginAt: now,
-    updatedAt: now,
-  }
-  const api = getAccountApi(source)
-  let info: LX.Account.Info | null = null
-  try {
-    info = api ? await api.check(base) : null
-  } catch {}
-  saveAccount(info ?? base)
+  const result = await loginByWebWindow(source)
+  if (result.status == 'failed') await dialog({ message: window.i18n.t('account_login_failed') })
 }
 
 const handleRefresh = async(source: LX.OnlineSource) => {
-  await refreshAccount(source)
+  try {
+    const account = await refreshAccount(source)
+    await dialog({ message: window.i18n.t(account ? 'account_status_logged_in' : 'account_status_expired') })
+  } catch {
+    await dialog({ message: window.i18n.t('account_check_failed') })
+  }
 }
 
 const handleLogout = async(source: LX.OnlineSource) => {

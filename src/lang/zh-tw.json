@@ -766,6 +766,8 @@
   "account_status_logged_in": "已登入",
   "account_status_not_logged_in": "未登入",
   "account_status_expired": "登入已過期",
+  "account_login_failed": "登入失敗",
+  "account_check_failed": "登入狀態驗證失敗",
   "account_login": "登入",
   "account_logout": "登出",
   "account_refresh_status": "重新整理狀態",

@@ -756,6 +756,8 @@
   "account_status_logged_in": "로그인됨",
   "account_status_not_logged_in": "로그인하지 않음",
   "account_status_expired": "로그인 만료",
+  "account_login_failed": "로그인 실패",
+  "account_check_failed": "로그인 상태 확인 실패",
   "account_login": "로그인",
   "account_logout": "로그아웃",
   "account_refresh_status": "상태 새로고침",

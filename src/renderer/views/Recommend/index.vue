@@ -1,7 +1,7 @@
 <template>
   <div :class="$style.recommend">
     <div :class="$style.header">
-      <base-tab v-model="source" :list="sourceList" :class="$style.tab" @change="handleSourceChange" />
+      <base-tab v-model="source" :list="sourceList" :class="$style.tab" />
       <div :class="$style.actions">
         <span v-if="account" :class="$style.accountName">{{ account?.nickname || accountName }}</span>
       </div>
@@ -39,8 +39,7 @@
 import { computed, ref, toRaw, watch } from '@common/utils/vueTools'
 import { accounts } from '@renderer/store/account'
 import { supportedAccountSources, getAccountApi } from '@renderer/utils/musicSdk/account'
-import { getDailyDateKey, getDailyRecommend, saveAccount } from '@renderer/core/account'
-import { openAccountLogin } from '@renderer/utils/ipc'
+import { getDailyDateKey, getDailyRecommend, loginByWebWindow } from '@renderer/core/account'
 import { createUserList, removeUserList, setTempList } from '@renderer/store/list/action'
 import { playList } from '@renderer/core/player/action'
 import { userLists } from '@renderer/store/list/state'
@@ -97,27 +96,13 @@ const load = async(force = false) => {
 }
 
 const login = async() => {
-  const cookie = await openAccountLogin(source.value)
-  if (!cookie) return
-  const now = Date.now()
-  const base: LX.Account.Info = {
-    source: source.value,
-    cookie,
-    authType: 'password',
-    loginAt: now,
-    updatedAt: now,
+  const result = await loginByWebWindow(source.value)
+  if (result.status == 'cancelled') return
+  if (result.status == 'failed') {
+    await dialog({ message: window.i18n.t('account_login_failed') })
+    return
   }
-  const api = getAccountApi(source.value)
-  let info: LX.Account.Info | null = null
-  try {
-    info = api ? await api.check(base) : null
-  } catch {}
-  saveAccount(info ?? base)
   await load(true)
-}
-
-const handleSourceChange = () => {
-  void load()
 }
 
 const handlePlayList = (index: number) => {

@@ -1,5 +1,6 @@
 import { accounts, removeAccount, setAccount } from '@renderer/store/account'
 import { getAccountApi } from '@renderer/utils/musicSdk/account'
+import { openAccountLogin } from '@renderer/utils/ipc'
 import { deduplicationList } from '@renderer/utils'
 import { toNewMusicInfo } from '@common/utils/tools'
 import { markRawList } from '@common/utils/vueTools'
@@ -34,6 +35,40 @@ export const logoutAccount = async(source: LX.OnlineSource) => {
   }
   removeAccount(source)
   dailyCache.delete(source)
+}
+
+export interface WebLoginResult {
+  status: 'ok' | 'cancelled' | 'failed'
+  account?: LX.Account.Info
+}
+
+/**
+ * 打开登录窗口完成网页登录，校验通过后保存账号。
+ * cancelled = 用户主动关掉窗口；failed = 拿到了 Cookie 但校验不通过（不保存无效账号）。
+ */
+export const loginByWebWindow = async(source: LX.OnlineSource): Promise<WebLoginResult> => {
+  const cookie = await openAccountLogin(source)
+  if (!cookie) return { status: 'cancelled' }
+  const now = Date.now()
+  const base: LX.Account.Info = {
+    source,
+    cookie,
+    authType: 'web',
+    loginAt: now,
+    updatedAt: now,
+  }
+  const api = getAccountApi(source)
+  if (!api) return { status: 'failed' }
+  let info: LX.Account.Info | null = null
+  try {
+    info = await api.check(base)
+  } catch {
+    return { status: 'failed' }
+  }
+  // 校验不通过说明 Cookie 无效，不能把它当成已登录账号存下来
+  if (!info) return { status: 'failed' }
+  saveAccount(info)
+  return { status: 'ok', account: info }
 }
 
 /** 校验账号是否仍然有效；返回 null 表示已失效（已同时清掉本地账号） */
