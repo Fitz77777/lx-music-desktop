@@ -6,6 +6,32 @@ Project versioning adheres to [Semantic Versioning](http://semver.org/).
 Commit convention is based on [Conventional Commits](http://conventionalcommits.org).
 Change log format is based on [Keep a Changelog](http://keepachangelog.com/).
 
+## [2.12.6-fork.3](https://github.com/Fitz77777/lx-music-desktop/compare/v2.12.6-fork.2...v2.12.6-fork.3) - 2026-11-30
+
+### 新增
+
+- 新增账号管理与「推荐」页：支持通过登录窗口登录网易云音乐 / 酷我音乐，查看每日推荐并收藏为本地歌单快照
+- 每日推荐按本地日期刷新，收藏按「音源 + 日期」独立保存，每天自动回到未收藏状态
+
+### 优化
+
+- 登录窗口统一走同一套流程，登录成功后自动关闭并保存账号
+- 推荐页头部按钮统一为 播放全部 / 收藏 / 刷新，已收藏时再点一次为取消收藏
+- 切换音源只触发一次加载
+
+### 修复
+
+- 修复退出网易云后再次登录不弹登录窗口、直接提示「登录失败」的问题
+- 修复网页登录校验失败仍然保存无效账号的问题
+- 修复断网时刷新登录状态会误清本地账号的问题
+- 修复每日推荐列表未转换为新版歌曲结构导致列表不显示、收藏后歌单为空的问题
+- 修复「播放全部 / 双击播放」传给主进程响应式数组导致点击无效的问题
+
+### 修复
+
+- 修复 PC 端自动更新：发布流水线不再把 Release 停留在草稿状态，客户端可以正常检测到新版本
+- 修复 Linux 自动更新下载到错误安装包的问题（更新元数据改为指向 AppImage）
+
 ## [2.12.6-fork.2](https://github.com/Fitz77777/lx-music-desktop/compare/v2.12.6...v2.12.6-fork.2) - 2026-11-30
 
 ### 新增

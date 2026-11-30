@@ -107,7 +107,9 @@ jobs:
   Windows_7:
     name: Windows_7
     runs-on: windows-latest
-    needs: Tag
+    # 必须等 Windows 任务建好 Release：Win7 包改用 gh 上传，不能再让 electron-builder
+    # 推一次 latest.yml（会把自动更新指向 win7 的安装包）
+    needs: [Tag, Windows]
     steps:
       - name: Check out git repository
         uses: actions/checkout@v6
@@ -138,14 +140,19 @@ jobs:
           npm install electron@22 better-sqlite3@12
           pip.exe install setuptools
 
-      - name: Release win7 package
+      - name: Build win7 package
         run: |
-          npm run publish:win7:setup:x64
-          npm run publish:win7:7z:x64
-          npm run publish:win7:7z:x86
+          node build-config/build-pack.js target=win arch=x64 type=win7_setup publish=never
+          node build-config/build-pack.js target=win arch=x64 type=win7_green publish=never
+          node build-config/build-pack.js target=win arch=x86 type=win7_green publish=never
+
+      - name: Upload win7 package
+        shell: pwsh
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BT_TOKEN: ${{ secrets.BT_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $VERSION = node -p "require('./package.json').version"
+          gh release upload "v$VERSION" build/*win7*.exe build/*win7*.7z build/*win7*.blockmap --clobber
 
       - name: Generate file MD5
         run: |
@@ -224,9 +231,10 @@ jobs:
           npm run publish:linux:deb:amd64
           npm run publish:linux:deb:arm64
           npm run publish:linux:deb:armv7l
-          npm run publish:linux:appImage
           npm run publish:linux:rpm
-          npm run publish:linux:pacman
+          # 每个 Linux 目标发布时都会重写 latest-linux.yml，AppImage 必须最后发布，
+          # 否则自动更新会拿到 deb / pacman 包
+          npm run publish:linux:appImage
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BT_TOKEN: ${{ secrets.BT_TOKEN }}
@@ -235,3 +243,34 @@ jobs:
         run: |
           cd build
           md5sum *.deb *.rpm *.pacman *.AppImage
+
+  # electron-builder 默认把 Release 建成 draft，draft 不会出现在 releases/latest，
+  # 客户端也就永远收不到更新。这里在所有平台产物上传完后统一校验并发布。
+  Publish:
+    name: Publish Release
+    runs-on: ubuntu-latest
+    needs: [Windows, Windows_7, Mac, Linux]
+    steps:
+      - name: Check out git repository
+        uses: actions/checkout@v6
+
+      - name: Verify update metadata
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v$VERSION"
+          mkdir -p /tmp/meta
+          gh release download "$TAG" --pattern "latest*.yml" --dir /tmp/meta
+          echo "--- latest.yml"; cat /tmp/meta/latest.yml
+          echo "--- latest-linux.yml"; cat /tmp/meta/latest-linux.yml
+          # Windows 自动更新必须指向 Setup，Linux 必须指向 AppImage
+          grep -q -- "-Setup.exe" /tmp/meta/latest.yml
+          grep -q -- ".AppImage" /tmp/meta/latest-linux.yml
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          gh release edit "v$VERSION" --draft=false
