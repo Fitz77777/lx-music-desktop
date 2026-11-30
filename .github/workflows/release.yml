@@ -243,34 +243,3 @@ jobs:
         run: |
           cd build
           md5sum *.deb *.rpm *.pacman *.AppImage
-
-  # electron-builder 默认把 Release 建成 draft，draft 不会出现在 releases/latest，
-  # 客户端也就永远收不到更新。这里在所有平台产物上传完后统一校验并发布。
-  Publish:
-    name: Publish Release
-    runs-on: ubuntu-latest
-    needs: [Windows, Windows_7, Mac, Linux]
-    steps:
-      - name: Check out git repository
-        uses: actions/checkout@v6
-
-      - name: Verify update metadata
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          VERSION=$(node -p "require('./package.json').version")
-          TAG="v$VERSION"
-          mkdir -p /tmp/meta
-          gh release download "$TAG" --pattern "latest*.yml" --dir /tmp/meta
-          echo "--- latest.yml"; cat /tmp/meta/latest.yml
-          echo "--- latest-linux.yml"; cat /tmp/meta/latest-linux.yml
-          # Windows 自动更新必须指向 Setup，Linux 必须指向 AppImage
-          grep -q -- "-Setup.exe" /tmp/meta/latest.yml
-          grep -q -- ".AppImage" /tmp/meta/latest-linux.yml
-
-      - name: Publish release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          VERSION=$(node -p "require('./package.json').version")
-          gh release edit "v$VERSION" --draft=false
