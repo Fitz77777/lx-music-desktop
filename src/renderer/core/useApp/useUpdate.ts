@@ -174,6 +174,7 @@ export default () => {
   })
   const rUpdateError = onUpdateError((params) => {
     clearUpdateTimeout()
+    versionInfo.errorMessage = typeof params == 'string' ? params : String(params?.params ?? '')
     // versionInfo.status = 'error'
     void nextTick(() => {
       showUpdateModal('error')

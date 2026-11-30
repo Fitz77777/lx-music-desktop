@@ -121,6 +121,8 @@ export const versionInfo = window.lxData.versionInfo = reactive<{
   reCheck: boolean
   status: LX.UpdateStatus
   downloadProgress: ProgressInfo | null
+  /** 最近一次自动更新失败的原因（用于更新弹窗里的提示） */
+  errorMessage: string
 }>({
   version: pkg.version,
   newVersion: null,
@@ -130,6 +132,7 @@ export const versionInfo = window.lxData.versionInfo = reactive<{
   isLatest: false,
   status: 'checking',
   downloadProgress: null,
+  errorMessage: '',
 })
 export const userApi = reactive<{
   list: LX.UserApi.UserApiInfo[]

@@ -99,7 +99,8 @@ export default () => {
     handleSendEvent({ type: WIN_MAIN_RENDERER_EVENT_NAME.update_not_available, info })
   })
   autoUpdater.on('error', err => {
-    sendStatusToWindow('Error in auto-updater.')
+    // 把真实错误带上，便于在「设置 → 其他 → 日志」里定位（之前只记一句 Error in auto-updater.）
+    sendStatusToWindow(`Error in auto-updater. ${err.message}`)
     handleSendEvent({ type: WIN_MAIN_RENDERER_EVENT_NAME.update_error, info: err.message })
   })
   autoUpdater.on('download-progress', progressObj => {
@@ -142,7 +143,7 @@ export default () => {
  */
 const downloadUpdate = async() => {
   if (!autoUpdater.isUpdaterActive()) {
-    sendUpdateError('AUTO_UPDATE_UNAVAILABLE')
+    sendUpdateError('当前版本不支持自动更新（需要安装版 / AppImage）')
     return
   }
   const autoDownload = autoUpdater.autoDownload
@@ -151,7 +152,7 @@ const downloadUpdate = async() => {
     autoUpdater.autoDownload = false
     const result = await autoUpdater.checkForUpdates()
     if (!result?.updateInfo || compareVer(app.getVersion(), result.updateInfo.version) != -1) {
-      sendUpdateError('NO_UPDATE_AVAILABLE')
+      sendUpdateError('没有拿到可下载的更新信息，可能新版本还在发布中')
       return
     }
     await autoUpdater.downloadUpdate()
