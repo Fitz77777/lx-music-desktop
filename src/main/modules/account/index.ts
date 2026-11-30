@@ -77,6 +77,7 @@ const openLoginWindow = async(source: LX.OnlineSource): Promise<string | null> =
   return new Promise<string | null>((resolve) => {
     let done = false
     let timer: ReturnType<typeof setInterval> | null = null
+    let expireTimer: ReturnType<typeof setTimeout> | null = null
     let lastCookie = ''
 
     const finish = (cookie: string | null) => {
@@ -84,6 +85,8 @@ const openLoginWindow = async(source: LX.OnlineSource): Promise<string | null> =
       done = true
       if (timer) clearInterval(timer)
       timer = null
+      if (expireTimer) clearTimeout(expireTimer)
+      expireTimer = null
       if (!win.isDestroyed()) win.close()
       if (browserWindow === win) browserWindow = null
       resolve(cookie)
@@ -109,7 +112,7 @@ const openLoginWindow = async(source: LX.OnlineSource): Promise<string | null> =
 
     // 用户手动关闭窗口时，把当前 Cookie 交回上层校验（可能已经登录成功，只是没被及时检测到）
     win.on('closed', () => { finish(lastCookie || null) })
-    setTimeout(() => { finish(null) }, 5 * 60 * 1000)
+    expireTimer = setTimeout(() => { finish(null) }, 5 * 60 * 1000)
   })
 }
 
