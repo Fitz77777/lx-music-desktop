@@ -1,5 +1,6 @@
+import { app } from 'electron'
 import { autoUpdater } from 'electron-updater'
-import { log, isWin } from '@common/utils'
+import { log, isWin, compareVer } from '@common/utils'
 import { mainOn } from '@common/mainIpc'
 import { isExistWindow, sendEvent } from './index'
 import { WIN_MAIN_RENDERER_EVENT_NAME } from '@common/ipcNames'
@@ -68,6 +69,14 @@ interface WaitEvent {
 }
 
 // let waitEvent: WaitEvent[] = []
+// 准备下载前会重新 checkForUpdates，这期间的 update-not-available 不应该回传给界面，
+// 否则「发现新版本」面板会被切成「已是最新版本」，和刚点的「下载更新」自相矛盾
+let isPreparingDownload = false
+
+const sendUpdateError = (message: string) => {
+  handleSendEvent({ type: WIN_MAIN_RENDERER_EVENT_NAME.update_error, info: message })
+}
+
 const handleSendEvent = (action: WaitEvent) => {
   if (isExistWindow()) {
     setTimeout(() => { // 延迟发送事件，过早发送可能渲染进程还没启动完成
@@ -86,6 +95,7 @@ export default () => {
   })
   autoUpdater.on('update-not-available', info => {
     sendStatusToWindow('Update not available.')
+    if (isPreparingDownload) return
     handleSendEvent({ type: WIN_MAIN_RENDERER_EVENT_NAME.update_not_available, info })
   })
   autoUpdater.on('error', err => {
@@ -110,8 +120,7 @@ export default () => {
   })
 
   mainOn(WIN_MAIN_RENDERER_EVENT_NAME.update_download_update, () => {
-    if (!autoUpdater.isUpdaterActive()) return
-    void autoUpdater.downloadUpdate()
+    void downloadUpdate()
   })
 
   mainOn(WIN_MAIN_RENDERER_EVENT_NAME.quit_update, () => {
@@ -121,6 +130,37 @@ export default () => {
       autoUpdater.quitAndInstall(true, true)
     }, 1000)
   })
+}
+
+/**
+ * 点击「下载更新」时先重新检查一次更新。
+ *
+ * 应用内版本检查读的是 release 分支的 publish/version.json，它可能比 GitHub Release
+ * 更早看到新版本（发布窗口内 / 发布包还没上传完）；而 electron-updater 只在启动时
+ * checkForUpdates 过一次，此时手里没有可用的 update info，直接 downloadUpdate()
+ * 会以「Please check update first」失败——表现就是进度一闪而过、按钮又变回可用。
+ */
+const downloadUpdate = async() => {
+  if (!autoUpdater.isUpdaterActive()) {
+    sendUpdateError('AUTO_UPDATE_UNAVAILABLE')
+    return
+  }
+  const autoDownload = autoUpdater.autoDownload
+  isPreparingDownload = true
+  try {
+    autoUpdater.autoDownload = false
+    const result = await autoUpdater.checkForUpdates()
+    if (!result?.updateInfo || compareVer(app.getVersion(), result.updateInfo.version) != -1) {
+      sendUpdateError('NO_UPDATE_AVAILABLE')
+      return
+    }
+    await autoUpdater.downloadUpdate()
+  } catch (err) {
+    sendUpdateError(err instanceof Error ? err.message : String(err))
+  } finally {
+    isPreparingDownload = false
+    autoUpdater.autoDownload = autoDownload
+  }
 }
 
 const checkUpdate = () => {
