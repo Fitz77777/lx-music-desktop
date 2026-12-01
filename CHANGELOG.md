@@ -6,6 +6,32 @@ Project versioning adheres to [Semantic Versioning](http://semver.org/).
 Commit convention is based on [Conventional Commits](http://conventionalcommits.org).
 Change log format is based on [Keep a Changelog](http://keepachangelog.com/).
 
+## [2.12.7-fork.1](https://github.com/Fitz77777/lx-music-desktop/compare/v2.12.6-fork.3...v2.12.7-fork.1) - 2026-12-01
+
+### 上游同步
+
+- 合并上游 v2.12.7（含 kg / wy 歌单修复、歌词时间标签解析、音频标签改用 music-metadata 读写、Wayland 窗口不显示、HTTPS 封面下载、本地网络访问描述等）
+
+### 修复
+
+- 修复应用内版本检查比 Release 更早看到新版本时，点「下载更新」瞬间失败、按钮复原的问题；更新失败时在弹窗里常驻提示失败原因
+- 修复绿色版 / 便携版（7z）仍提供会自动失败的「下载更新」的问题，改为提示手动下载并打开发布页
+- 修复 Linux 构建流水线 pacman 发布步骤被误删导致的 CI 失败
+
+## [2.12.7](https://github.com/lyswhut/lx-music-desktop/compare/v2.12.6...v2.12.7) - 2026-11-28
+
+目前新项目 Any Listen 的桌面版、Web 版已实现 LX Music 的大部分功能，并额外支持 WebDAV 歌曲播放、WebDAV 数据同步、独立播放列表等功能。
+以后的开发精力将主要集中在新项目上，之前大家在 LX Music 提的功能我们也会考虑在新项目中添加。
+对于日常使用 LX Music 的人可以试试迁移到 Any Listen，若遇到任何问题可以发 issue 反馈。
+Any Listen 的项目地址为 https://github.com/any-listen/any-listen
+
+### 修复
+
+- 修复无法打开 kg 歌单的问题
+- 修复打开某些 kg 歌单时歌曲丢失的问题
+- 修复某些歌词时间标签解析错误的问题 (#2855, @qjwh)
+- 修复 wy 歌单无法加载的问题
+
 ## [2.12.6-fork.3](https://github.com/Fitz77777/lx-music-desktop/compare/v2.12.6-fork.2...v2.12.6-fork.3) - 2026-11-30
 
 ### 新增
