@@ -1,9 +1,10 @@
 name: Build
 
+# fork 说明：上游把这个流水线挂在 master 上，但 fork 的 master 只是同步上游代码用，
+# 发布统一走 release 分支（那边是 fork 自己的 release.yml），
+# 这里改成只能手动触发，避免每次同步 master 都白跑一遍各平台打包。
 on:
-  push:
-    branches:
-      - master
+  workflow_dispatch:
 
 env:
   IS_CI: 'true'
